@@ -1,0 +1,1 @@
+using Microsoft.AspNetCore.Mvc.RazorPages; public class BookDetailsModel : PageModel { public void OnGet() {} }

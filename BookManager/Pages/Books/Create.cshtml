@@ -1,0 +1,50 @@
+@page
+@model CreateBookModel
+@{
+    Layout = "../Shared/_Layout.cshtml";
+}
+<h3>Create Book</h3>
+<form id="bookForm">
+    <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label">Title <span style="color:red">*</span></label><input class="form-control" id="title" required /></div>
+        <div class="col-md-6 mb-3"><label class="form-label">Author <span style="color:red">*</span></label><input class="form-control" id="author" required /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label class="form-label">ISBN <span style="color:red">*</span></label><input class="form-control" id="isbn" required /></div>
+        <div class="col-md-4 mb-3"><label class="form-label">Genre</label><input class="form-control" id="genre" /></div>
+        <div class="col-md-4 mb-3"><label class="form-label">Price</label><input type="number" class="form-control" id="price" value="0" min="0" /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label">Published Date <span style="color:red">*</span></label><input type="date" class="form-control" id="publishedDate" required /></div>
+        <div class="col-md-6 mb-3"><label class="form-label">Stock</label><input type="number" class="form-control" id="stock" value="0" min="0" /></div>
+    </div>
+    <button class="btn btn-success">Create</button>
+    <button class="btn btn-secondary" onclick="window.location.href='/Books';">Back to Books List</button>
+</form>
+<script>
+      $(document).ready(function () {
+        if(!isLoggedIn())
+        { 
+            window.location='/Account/Login'; 
+        }
+      });
+       function validateNumberInput(selector) {
+        $(selector).on('input', function() {
+            let value = $(this).val();
+            value = value.replace(/^0+/, '');
+
+            if (value === '' || isNaN(value) || value < 0) {
+                $(this).val('0');
+            } else {
+                $(this).val(value);
+            }
+        });
+    }
+    validateNumberInput('#price');
+    validateNumberInput('#stock');
+    $('#bookForm').on('submit', function(e){
+      e.preventDefault();
+      const dto={ title:$('#title').val(), author:$('#author').val(), isbn:$('#isbn').val(), genre:$('#genre').val(), price:parseFloat($('#price').val()||'0'), publishedDate:$('#publishedDate').val(), stock:parseInt($('#stock').val()||'0') };
+      $.ajax({ url:'/api/books', method:'POST', data:JSON.stringify(dto), contentType:'application/json', headers:getAuthHeaders(), success:()=>window.location='/Books', statusCode:{401:()=>{alert('Please login');window.location='/Account/Login';}} , error:()=>alert('Failed to create') });
+    });
+</script>

@@ -1,0 +1,9 @@
+@page
+@model BookDetailsModel
+@{ Layout = "../Shared/_Layout.cshtml"; }
+<div id="details"></div>
+<button class="btn btn-secondary" onclick="window.location.href='/Books';">Back to Books List</button>
+<script>
+const id = new URLSearchParams(window.location.search).get('id');
+$.get(`/api/books/${id}`, function(b){ $('#details').html(`<div class='card'><div class='card-body'><h3>${b.title}</h3><p><b>Author:</b> ${b.author}</p><p><b>ISBN:</b> ${b.isbn}</p><p><b>Genre:</b> ${b.genre}</p><p><b>Price:</b> ${b.price}</p><p><b>Published:</b> ${b.publishedDate}</p></div></div>`); });
+</script>

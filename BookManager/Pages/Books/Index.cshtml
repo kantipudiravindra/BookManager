@@ -1,0 +1,26 @@
+@page "/Books"
+@model BooksIndexModel
+@{
+    Layout = "../Shared/_Layout.cshtml";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Books</h2>
+    <input class="form-control" id="searchBox" placeholder="Search by title or author..." style="max-width:320px" />
+</div>
+<div id="booksContainer"></div>
+<nav><ul class="pagination mt-3" id="pager"></ul></nav>
+<div class="mt-3"><a class="btn btn-primary" id="createBtn" href="/Books/Create">Create Book</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
+<script>
+    let currentPage=1; const pageSize=10;
+    function renderBooks(data){
+      const rows=(data.items||[]).map(b=>`<tr><td>${b.title}</td><td>${b.author}</td><td>${b.genre}</td><td>${b.price}</td><td>${moment(b.publishedDate).format('YYYY-MM-DD')}</td>
+      <td><a href="/Books/Details?id=${b.id}" class="btn btn-sm btn-secondary">Details</a> ${isLoggedIn()?`<a href="/Books/Edit?id=${b.id}" class="btn btn-sm btn-warning ms-1">Edit</a><button class="btn btn-sm btn-danger ms-1" onclick="deleteBook(${b.id})">Delete</button>`:''}</td></tr>`).join('');
+      $('#booksContainer').html(`<table class="table table-striped"><thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>Price</th><th>Published</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
+      const pages=Math.ceil((data.totalCount||0)/(data.pageSize||1)); let pager=''; for(let i=1;i<=pages;i++){ pager+=`<li class="page-item ${i===data.page?'active':''}"><a class="page-link" href="#" onclick="loadBooks(${i});return false;">${i}</a></li>`; } $('#pager').html(pager);
+    }
+    function loadBooks(page=1){ currentPage=page; $.ajax({ url:'/api/books', method:'GET', data:{ page, pageSize }, headers:getAuthHeaders(), success:renderBooks, error:()=>alert('Failed to load books') }); }
+    function deleteBook(id){ if(!confirm('Delete this book?')) return; $.ajax({ url:'/api/books/'+id, method:'DELETE', headers:{...getAuthHeaders(),'Content-Type':'application/json'}, success:()=>loadBooks(currentPage), statusCode:{401:()=>{alert('Please login');window.location='/Account/Login';},403:()=>alert('Forbidden')} , error:()=>alert('Failed to delete')}); }
+    function setupSearch(){ $('#searchBox').on('input', function(){ const q=$(this).val(); if(!q){ loadBooks(1); return; } $.ajax({ url:'/api/books/search', method:'GET', data:{ q }, headers:getAuthHeaders(), success:items=>renderBooks({ items, totalCount:items.length, page:1, pageSize:items.length||1 }) }); }); }
+    $(function(){ loadBooks(1); setupSearch(); $('#createBtn').toggle(isLoggedIn()); });
+</script>
